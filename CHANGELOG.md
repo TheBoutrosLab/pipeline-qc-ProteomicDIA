@@ -5,6 +5,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-01
+
 ### Added
 
 - Accept DIA-NN or OpenSWATH quantitation reports and record the selected method in QC output.
@@ -90,4 +92,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.3.0]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.2.1...v1.3.0
 [1.3.1]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.3.0...v1.3.1
 [1.3.2]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.3.1...v1.3.2
-[unreleased]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.3.2...HEAD
+[1.3.3]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.3.2...v1.3.3
+[unreleased]: https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/compare/v1.3.3...HEAD
