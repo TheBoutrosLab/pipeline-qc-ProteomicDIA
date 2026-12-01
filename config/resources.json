@@ -96,7 +96,7 @@
         "max": "8 GB"
       }
     },
-    "summarize_DIANN_report": {
+    "summarize_quantitation_report": {
       "cpus": {
         "min": 1,
         "fraction": 0.25,

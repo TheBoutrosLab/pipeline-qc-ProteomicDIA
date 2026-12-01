@@ -1,0 +1,3 @@
+sample_name,fraction_id,path
+s1,F1,/data/s1_F1.mzML
+s1,F2,/data/s1_F2.mzML

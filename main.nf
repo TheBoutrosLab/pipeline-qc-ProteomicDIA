@@ -11,7 +11,7 @@ include { summarize_ProteinGroups_Fido } from './module/summarize_ProteinGroups_
 include { summarize_ProteinGroups_Epifany } from './module/summarize_ProteinGroups_Epifany'
 include { summarize_ProteinGroups_ProtLoom } from './module/summarize_ProteinGroups_ProtLoom'
 include { summarize_EasyPQP_library } from './module/summarize_EasyPQP_library'
-include { summarize_DIANN_report } from './module/summarize_DIANN_report'
+include { summarize_quantitation_report } from './module/summarize_quantitation_report'
 include { collect_QCMetrics } from './module/collect_QCMetrics'
 
 def resolveInput(def csv, String value) {
@@ -144,14 +144,14 @@ workflow {
         groupMetrics = summarize_ProteinGroups_ProtLoom.out.metrics
     }
     summarize_EasyPQP_library(file(params.library_tsv), file(params.export_summary_tsv))
-    summarize_DIANN_report(file(params.diann_report), file(params.mzml_csv))
+    summarize_quantitation_report(file(params.quantitation_report), file(params.mzml_csv))
     allMetrics = summarize_mzML.out.metrics
         .mix(summarize_search_idXML.out.metrics)
         .mix(summarize_filtered_idXML.out.metrics)
         .mix(featureMetrics)
         .mix(groupMetrics)
         .mix(summarize_EasyPQP_library.out.metrics)
-        .mix(summarize_DIANN_report.out.metrics)
+        .mix(summarize_quantitation_report.out.metrics)
         .collect()
     collect_QCMetrics(allMetrics)
 }
