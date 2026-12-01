@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Accept DIA-NN or OpenSWATH quantitation reports and record the selected method in QC output.
+- Keep OpenSWATH precursor QC at the sample/fraction level and deduplicate protein-group QC at the sample level.
+- Check unfractionated and fractionated OpenSWATH summaries alongside DIA-NN with local report fixtures.
+
 ## [1.3.2] - 2026-11-20
 
 ### Changed

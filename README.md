@@ -2,12 +2,12 @@
 
 ![DIA QC workflow schematic](img/flow-diagram.svg?raw=true)
 
-This Nextflow DSL2 pipeline collects quality-control metrics from a completed `metapipeline-ProteomicDIA` cohort. It summarizes each sample's mzML or original Bruker `.d` acquisition, unfiltered MSFragger search idXML, and final filtered idXML; the selected protein-inference route; the cohort EasyPQP library; and the DIA-NN report. It also writes an interactive 3D MS1 peak map for each acquisition.
+This Nextflow DSL2 pipeline collects quality-control metrics from a completed `metapipeline-ProteomicDIA` cohort. It summarizes each sample's mzML or original Bruker `.d` acquisition, unfiltered MSFragger search idXML, and final filtered idXML; the selected protein-inference route; the cohort EasyPQP library; and the final DIA-NN or OpenSWATH report. It also writes an interactive 3D MS1 peak map for each acquisition.
 
 ## How to run
 
 1. Initialize Git submodules with `git submodule update --init --recursive`.
-2. Copy [config/template.config](config/template.config) to a run-specific config and set all input paths, `inference_route`, `dataset_id`, and `output_dir`.
+2. Copy [config/template.config](config/template.config) to a run-specific config and set all input paths, `inference_route`, `quantitation_method`, `dataset_id`, and `output_dir`.
 3. Run with Nextflow 24.10.6 and the v1 syntax parser:
 
    ```bash
@@ -80,7 +80,8 @@ The search CSV can be the metapipeline's `validation.csv`. Create the filtered C
 | `protein_groups` | Cohort ProteinProphet or Epifany idXML; cohort Fido groups JSON; or a ProtLoom CSV described below. |
 | `library_tsv` | Published cohort EasyPQP library TSV. |
 | `export_summary_tsv` | Validation EasyPQP export summary TSV with `metric,count` columns. |
-| `diann_report` | Final aggregated DIA-NN report TSV. Fractionated reports use sample names in `Run`, so quantification metrics are sample-level. |
+| `quantitation_method` | `DIA-NN` or `OpenSWATH`; identifies the method in `source_process` and the output path. |
+| `quantitation_report` | Final aggregated report TSV from the selected quantitation method. |
 | `output_dir` | Root directory for QC results. |
 | `work_dir` | Optional Nextflow work directory. |
 | `pyopenms_version` | pyOpenMS image tag; default `3.6.0`. |
@@ -95,6 +96,8 @@ sample_01,/data/validation/sample_01/ProtLoom-0.2.3/output/sample_01_groups.tsv
 sample_02,/data/validation/sample_02/ProtLoom-0.2.3/output/sample_02_groups.tsv
 ```
 
+For an existing DIA-NN run, replace `diann_report` in its QC config with `quantitation_report` and set `quantitation_method = 'DIA-NN'`. For OpenSWATH, set `quantitation_method = 'OpenSWATH'` and point `quantitation_report` to the published `output/OpenSWATH/<dataset_id>-report.tsv`.
+
 ## Pipeline steps
 
 | Process | Input | Result |
@@ -107,12 +110,12 @@ sample_02,/data/validation/sample_02/ProtLoom-0.2.3/output/sample_02_groups.tsv
 | `summarize_PSMFeatures` | One published MSBooster PIN or PSMFeatureExtractor idXML | Target/decoy feature counts and distributions, with mass-error and RT-deviation summaries when available. |
 | `summarize_ProteinGroups_*` | One selected inference route | Cohort protein-group counts, sizes, and probabilities when available. |
 | `summarize_EasyPQP_library` | Library and export summary | Cohort transition, precursor, peptide, and export counts. |
-| `summarize_DIANN_report` | Final aggregated DIA-NN report | Per-sample quantified precursor and protein-group counts and log10 quantity distributions. |
+| `summarize_quantitation_report` | Final aggregated DIA-NN or OpenSWATH report | Quantified precursor and protein-group counts and log10 quantity distributions at the report's measurement level. |
 | `collect_QCMetrics` | All stage metric TSVs | Combined QC metric table. |
 
 The MS1 matrix contains up to 120 strongest positive peaks from each of 350 evenly spaced MS1 scans within m/z 300–1200. The HTML embeds Plotly and works offline. The plot colors encode within-sample log-intensity percentiles: yellow (0–25), orange (25–50), red (50–75), purple (75–95), and blue (95–100). Colors therefore do not represent the same absolute intensity across samples. Continuous-value metric summaries include nonmissing and missing counts and the 5th, 25th, 50th, 75th, and 95th percentiles. PSM feature summaries use actual PIN columns or OpenMS `extra_features` metadata: `deltamass`, `dm`, `absdm`, RT delta/difference fields, and spectral angle, entropy, correlation, or cosine fields when present. The original feature name is retained in `metric_name`. `deltamass` is an m/z difference; when `CalcMass` is present, the pipeline also reports signed and absolute error in ppm. Other source feature units are left blank unless established by the source. An absent optional RT or spectral feature produces no metric rows. Target and decoy are summarized separately alongside all PSMs. Feature-derived mass error is labeled by `source_process` and remains distinct from the raw-search precursor mass error.
 
-The merged table uses `group=all` for acquisition, protein inference, library, and DIA-NN metrics. Identification and PSM-feature distributions also use `target`, `decoy`, and `unknown`; raw precursor-charge categories use `all:zN`, `target:zN`, `decoy:zN`, or `unknown:zN`. The final DIA-NN report contributes sample-level quantification rows with a blank `fraction_id`, even when the acquisition has multiple fractions. TIC is the sum of recorded intensities in each nonempty spectrum; empty spectra contribute to `total_ion_current_missing_count`, and percentile rows use `unit=intensity`. A required distribution whose source field is absent has seven `status=unavailable` rows; absent optional source features produce no rows.
+The merged table uses `group=all` for acquisition, protein inference, library, and quantification metrics. Identification and PSM-feature distributions also use `target`, `decoy`, and `unknown`; raw precursor-charge categories use `all:zN`, `target:zN`, `decoy:zN`, or `unknown:zN`. DIA-NN contributes sample-level precursor and protein-group rows with a blank `fraction_id`, even for fractionated acquisitions. OpenSWATH uses `Fraction.ID` for precursor counts and quantity distributions, while protein-group counts and quantities are deduplicated per sample and have a blank `fraction_id`. The `source_process` column records `DIA-NN` or `OpenSWATH`. TIC is the sum of recorded intensities in each nonempty spectrum; empty spectra contribute to `total_ion_current_missing_count`, and percentile rows use `unit=intensity`. A required distribution whose source field is absent has seven `status=unavailable` rows; absent optional source features produce no rows.
 
 Bruker `.d` reading loads an OpenMS experiment in memory before MS1 scan selection. Allocate sufficient memory for full MS1 frames. Raw Bruker frame/window-spectrum counts can differ from counts in diaTracer's reconstructed mzML.
 
@@ -132,9 +135,10 @@ Results are published under `<output_dir>/qc-ProteomicDIA-<version>/<dataset_id>
 | `output/ProteinGroups/<dataset_id>_ProteinGroups_metrics.tsv` | Cohort inference metrics. |
 | `output/EasyPQP/<dataset_id>_EasyPQP_metrics.tsv` | Library and export metrics. |
 | `output/DIA-NN/<dataset_id>_DIANN_metrics.tsv` | DIA-NN quantitation metrics. |
+| `output/OpenSWATH/<dataset_id>_OpenSWATH_metrics.tsv` | OpenSWATH quantitation metrics. |
 | `log-*/nextflow-log/` | Nextflow trace, timeline, report, and effective parameters. |
 
-Each metric row records `dataset_id`, `layer`, `source_process`, `sample_name` (empty for cohort metrics), `search_engine`, `fraction_id`, `metric_name`, `group`, `value`, `unit`, `status`, and `source_file`. The stable `layer` values are `acquisition`, `raw_identification`, `psm_features`, `validated_identification`, `protein_inference`, `spectral_library`, and `quantification`. `source_process` identifies MSBooster or PSMFeatureExtractor where applicable; absent feature values use `status=unavailable` rather than zero. Programmed LC gradient duration is not derived from these inputs.
+Each metric row records `dataset_id`, `layer`, `source_process`, `sample_name` (empty for cohort metrics), `search_engine`, `fraction_id`, `metric_name`, `group`, `value`, `unit`, `status`, and `source_file`. The stable `layer` values are `acquisition`, `raw_identification`, `psm_features`, `validated_identification`, `protein_inference`, `spectral_library`, and `quantification`. `source_process` identifies the feature extractor or quantitation method where applicable; absent feature values use `status=unavailable` rather than zero. Programmed LC gradient duration is not derived from these inputs.
 
 ## Testing
 
@@ -145,6 +149,12 @@ bash test/run-nftest.sh test-integration-ProteinProphet
 ```
 
 See [test/README.md](test/README.md) for the other case names and test-data layout. These tests require the lab's external metapipeline outputs; they are not self-contained fixtures. The ProteinProphet case uses the final aggregated DIA-NN report, so its quantification metrics are sample-level.
+
+The self-contained quantitation reader check covers DIA-NN and both unfractionated and fractionated OpenSWATH reports:
+
+```bash
+bash test/test-quantitation-report.sh
+```
 
 ## License
 

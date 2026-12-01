@@ -31,3 +31,13 @@ cases:
     nf_script: main.nf
     nf_config: test/test-integration-HeLa-ProteinProphet/test.config
     verbose: true
+  - name: test-integration-OpenSWATH-Fido
+    message: Summarize unfractionated OpenSWATH quantitation with cohort Fido groups
+    nf_script: main.nf
+    nf_config: test/test-integration-OpenSWATH-Fido/test.config
+    verbose: true
+  - name: test-integration-OpenSWATH-fractionated-ProteinProphet
+    message: Summarize fractionated OpenSWATH quantitation with cohort ProteinProphet groups
+    nf_script: main.nf
+    nf_config: test/test-integration-OpenSWATH-fractionated-ProteinProphet/test.config
+    verbose: true

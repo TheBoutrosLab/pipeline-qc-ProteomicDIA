@@ -1,0 +1,7 @@
+Run	Fraction.ID	Precursor.Id	Precursor.Quantity	Protein.Group	PG.Quantity
+LFQ_Orbitrap_AIF_Ecoli_01	F1	PEPTIDE/2	10	G1	1000
+LFQ_Orbitrap_AIF_Ecoli_01	F2	PEPTIDE/2	20	G1	1000
+LFQ_Orbitrap_AIF_Ecoli_01	F3	OTHER/2	30	G2	300
+LFQ_Orbitrap_AIF_Ecoli_02	F1	PEPTIDE/2	40	G1	2000
+LFQ_Orbitrap_AIF_Ecoli_02	F2	PEPTIDE/2	50	G1	2000
+LFQ_Orbitrap_AIF_Ecoli_02	F3	OTHER/2	60	G2	600

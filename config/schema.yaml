@@ -43,11 +43,16 @@ export_summary_tsv:
   mode: 'r'
   required: true
   help: 'Validation EasyPQP export summary TSV'
-diann_report:
+quantitation_method:
+  type: 'String'
+  choices: ['DIA-NN', 'OpenSWATH']
+  required: true
+  help: 'Method that produced the final quantitation report'
+quantitation_report:
   type: 'Path'
   mode: 'r'
   required: true
-  help: 'Final aggregated DIA-NN report TSV'
+  help: 'Final aggregated DIA-NN or OpenSWATH report TSV'
 output_dir:
   type: 'Path'
   mode: 'w'
