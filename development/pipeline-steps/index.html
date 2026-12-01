@@ -82,7 +82,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Pipeline steps</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/1ade9cc46fd2af862fa91eeb823e8734c9335a77/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/fc9afcc1af31c877cd37059786823d4e0c6e6b00/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -141,9 +141,9 @@
 <td>Cohort transition, precursor, peptide, and export counts.</td>
 </tr>
 <tr>
-<td><code>summarize_DIANN_report</code></td>
-<td>Final aggregated DIA-NN report</td>
-<td>Per-sample quantified precursor and protein-group counts and log10 quantity distributions.</td>
+<td><code>summarize_quantitation_report</code></td>
+<td>Final aggregated DIA-NN or OpenSWATH report</td>
+<td>Quantified precursor and protein-group counts and log10 quantity distributions at the report's measurement level.</td>
 </tr>
 <tr>
 <td><code>collect_QCMetrics</code></td>
@@ -153,7 +153,7 @@
 </tbody>
 </table>
 <p>The MS1 matrix contains up to 120 strongest positive peaks from each of 350 evenly spaced MS1 scans within m/z 300–1200. The HTML embeds Plotly and works offline. The plot colors encode within-sample log-intensity percentiles: yellow (0–25), orange (25–50), red (50–75), purple (75–95), and blue (95–100). Colors therefore do not represent the same absolute intensity across samples. Continuous-value metric summaries include nonmissing and missing counts and the 5th, 25th, 50th, 75th, and 95th percentiles. PSM feature summaries use actual PIN columns or OpenMS <code>extra_features</code> metadata: <code>deltamass</code>, <code>dm</code>, <code>absdm</code>, RT delta/difference fields, and spectral angle, entropy, correlation, or cosine fields when present. The original feature name is retained in <code>metric_name</code>. <code>deltamass</code> is an m/z difference; when <code>CalcMass</code> is present, the pipeline also reports signed and absolute error in ppm. Other source feature units are left blank unless established by the source. An absent optional RT or spectral feature produces no metric rows. Target and decoy are summarized separately alongside all PSMs. Feature-derived mass error is labeled by <code>source_process</code> and remains distinct from the raw-search precursor mass error.</p>
-<p>The merged table uses <code>group=all</code> for acquisition, protein inference, library, and DIA-NN metrics. Identification and PSM-feature distributions also use <code>target</code>, <code>decoy</code>, and <code>unknown</code>; raw precursor-charge categories use <code>all:zN</code>, <code>target:zN</code>, <code>decoy:zN</code>, or <code>unknown:zN</code>. The final DIA-NN report contributes sample-level quantification rows with a blank <code>fraction_id</code>, even when the acquisition has multiple fractions. TIC is the sum of recorded intensities in each nonempty spectrum; empty spectra contribute to <code>total_ion_current_missing_count</code>, and percentile rows use <code>unit=intensity</code>. A required distribution whose source field is absent has seven <code>status=unavailable</code> rows; absent optional source features produce no rows.</p>
+<p>The merged table uses <code>group=all</code> for acquisition, protein inference, library, and quantification metrics. Identification and PSM-feature distributions also use <code>target</code>, <code>decoy</code>, and <code>unknown</code>; raw precursor-charge categories use <code>all:zN</code>, <code>target:zN</code>, <code>decoy:zN</code>, or <code>unknown:zN</code>. DIA-NN contributes sample-level precursor and protein-group rows with a blank <code>fraction_id</code>, even for fractionated acquisitions. OpenSWATH uses <code>Fraction.ID</code> for precursor counts and quantity distributions, while protein-group counts and quantities are deduplicated per sample and have a blank <code>fraction_id</code>. The <code>source_process</code> column records <code>DIA-NN</code> or <code>OpenSWATH</code>. TIC is the sum of recorded intensities in each nonempty spectrum; empty spectra contribute to <code>total_ion_current_missing_count</code>, and percentile rows use <code>unit=intensity</code>. A required distribution whose source field is absent has seven <code>status=unavailable</code> rows; absent optional source features produce no rows.</p>
 <p>Bruker <code>.d</code> reading loads an OpenMS experiment in memory before MS1 scan selection. Allocate sufficient memory for full MS1 frames. Raw Bruker frame/window-spectrum counts can differ from counts in diaTracer's reconstructed mzML.</p>
               
             </div>

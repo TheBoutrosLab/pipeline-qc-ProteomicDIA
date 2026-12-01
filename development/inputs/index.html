@@ -82,7 +82,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Inputs</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/1ade9cc46fd2af862fa91eeb823e8734c9335a77/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/fc9afcc1af31c877cd37059786823d4e0c6e6b00/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -166,8 +166,12 @@ sample_02,MSFragger,PSMFeatureExtractor,,/data/validation/sample_02/OpenMS-3.5.0
 <td>Validation EasyPQP export summary TSV with <code>metric,count</code> columns.</td>
 </tr>
 <tr>
-<td><code>diann_report</code></td>
-<td>Final aggregated DIA-NN report TSV. Fractionated reports use sample names in <code>Run</code>, so quantification metrics are sample-level.</td>
+<td><code>quantitation_method</code></td>
+<td><code>DIA-NN</code> or <code>OpenSWATH</code>; identifies the method in <code>source_process</code> and the output path.</td>
+</tr>
+<tr>
+<td><code>quantitation_report</code></td>
+<td>Final aggregated report TSV from the selected quantitation method.</td>
 </tr>
 <tr>
 <td><code>output_dir</code></td>
@@ -196,6 +200,7 @@ sample_02,MSFragger,PSMFeatureExtractor,,/data/validation/sample_02/OpenMS-3.5.0
 sample_01,/data/validation/sample_01/ProtLoom-0.2.3/output/sample_01_groups.tsv
 sample_02,/data/validation/sample_02/ProtLoom-0.2.3/output/sample_02_groups.tsv
 </code></pre>
+<p>For an existing DIA-NN run, replace <code>diann_report</code> in its QC config with <code>quantitation_report</code> and set <code>quantitation_method = 'DIA-NN'</code>. For OpenSWATH, set <code>quantitation_method = 'OpenSWATH'</code> and point <code>quantitation_report</code> to the published <code>output/OpenSWATH/&lt;dataset_id&gt;-report.tsv</code>.</p>
               
             </div>
           </div><footer>
