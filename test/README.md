@@ -1,13 +1,26 @@
 # DIA QC integration tests
 
-The UCLA nf-test suite is defined in `nftest.yml`. The ProteinProphet case uses six fractionated E. coli mzML files.
-Fido, Epifany, and ProtLoom use two unfractionated E. coli mzML files. The DIA-NN cases read
-search idXML, filtered idXML, protein groups, the EasyPQP library and
-export summary, and the DIA-NN report from its own metapipeline run directory
-under `TEST_DATA_DIR`. Their case-local CSVs expand `$TEST_DATA_DIR` before
-Nextflow reads them. ProtLoom uses a `groups.csv` manifest listing the per-sample
-`*_groups.tsv` files from its cohort inference run. The mzML manifests use `sample_name,fraction_id,path`;
-the ProteinProphet case has three rows per sample.
+The seven UCLA nf-test cases in `nftest.yml` use shared files under `$TEST_DATA_DIR`.
+Set this variable to the directory containing `ecoli_dia/` and `hela_diapasef/`.
+The CSVs in each test directory expand it before Nextflow reads the inputs.
+
+| Cases (without `test-integration-`) | Dataset | Mode | Acquisitions |
+| --- | --- | --- | --- |
+| Fido, OpenSWATH-Fido, Epifany, ProtLoom | `ecoli_dia` | `unfractionated` | Two samples, one file each |
+| ProteinProphet, OpenSWATH-fractionated-ProteinProphet | `ecoli_dia` | `fractionated` | Two samples, F1–F3 each |
+| HeLa-ProteinProphet | `hela_diapasef` | `unfractionated` | One Bruker acquisition |
+
+Within each dataset, the tests read search results from `idXML/search/<mode>/`.
+Unfractionated E. coli search files have an additional inference algorithm subdirectory
+because the original runs recorded different metadata. Filtered IDs are under
+`idXML/filtered/<mode>/<algorithm>/`. MSBooster PIN files are under
+`MSBooster/<mode>/<sample>/` because their filenames repeat across samples.
+
+The algorithm directories hold cohort inputs. ProtLoom's `groups.csv` lists both
+sample group TSVs in `ecoli_dia/ProtLoom/`. Epifany uses the shared
+`ecoli_dia/ecoli_dia_library.tsv` library. The migration record
+`$TEST_DATA_DIR/dia-qc-fixtures.tsv` lists the original paths, shared paths and SHA-256
+checksums. The tests read the shared files directly.
 
 Load the lab's `nftest` and Nextflow environment, then run inside a Slurm job:
 
@@ -16,6 +29,7 @@ bash test/run-nftest.sh test-integration-Fido
 bash test/run-nftest.sh test-integration-ProteinProphet
 bash test/run-nftest.sh test-integration-Epifany
 bash test/run-nftest.sh test-integration-ProtLoom
+bash test/run-nftest.sh test-integration-HeLa-ProteinProphet
 bash test/run-nftest.sh test-integration-OpenSWATH-Fido
 bash test/run-nftest.sh test-integration-OpenSWATH-fractionated-ProteinProphet
 ```
@@ -25,17 +39,27 @@ Nextflow 24.10.6 and the v1 syntax parser. It writes work and output to
 `/scratch/$SLURM_JOB_ID/<test-case>` and retains them for inspection.
 These tests use the pipeline's configured container profile on the cluster.
 
-The `test-integration-HeLa-ProteinProphet` case uses the original HeLa dia-PASEF `.d`
-directory for acquisition and MS1 QC, with the diaTracer reconstructed mzML for sample
-mapping. Its manifests reference the published HeLa search, validation, and library
-outputs under `$TEST_DATA_DIR/hela_diapasef/output`, including the published DIA-NN
-report. The report's `Run` value is the original Bruker `.d` stem, which the QC reader
-maps to `hela_50ng_5_6min` through `acquisition_path`.
+The `test-integration-HeLa-ProteinProphet` case uses the original Bruker `.d`
+directory in `hela_diapasef/Raw/` for acquisition and MS1 QC. Its `mzml.csv` keeps
+the diaTracer mzML in `hela_diapasef/reconstructed_mzML/` for sample mapping.
+The DIA-NN report's `Run` value is the original Bruker `.d` stem, which the QC reader
+maps to `hela_50ng_5_6min` through `acquisition_path`. The default lab image
+`ghcr.io/theboutroslab/pyopenms:3.7.0` provides the streaming bindings. For a reader comparison, use the same
+OpenMS build and reader settings for streaming and full-load references. Compare scan
+IDs and order, levels, window TIC, cycle membership, and selected frame positions.
+Use absolute tolerances of 1e-6 s for retention time and 1e-6 Da for m/z and relative
+tolerance of 1e-6 for positive intensities and TIC. Check exact zero handling and
+repeat with frame ranges that split a cycle.
 
-The `test-integration-ProteinProphet` case uses the E. coli DIA 1.5.0 output,
-with three acquisitions per sample (`F1`–`F3`).
-It uses the published combined DIA-NN report, which yields sample-level
-quantification metrics.
+The local HeLa check used pyOpenMS `3.7.0.dev20261213`. Streaming matched
+full load for all 8,822 spectra, including their peak arrays and window TIC.
+Compared with pyOpenMS 3.6.0, the acquisition metrics, selected frames,
+retention times and intensities matched. The newer OpenMS build uses the
+instrument's [`MzCalibration` table](https://github.com/OpenMS/OpenMS/commit/ed96c61ba7a9409869920dfc1dccf965c00523aa).
+The plotted m/z values differed by up to 0.00743 Da on this acquisition.
+
+The `test-integration-ProteinProphet` case reads one combined DIA-NN report
+from `ecoli_dia/ProteinProphet/` for sample-level quantification metrics.
 
 The `test-integration-OpenSWATH-Fido` and
 `test-integration-OpenSWATH-fractionated-ProteinProphet` cases reuse the

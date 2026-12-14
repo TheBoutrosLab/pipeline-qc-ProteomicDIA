@@ -127,9 +127,9 @@
         "max": 2
       },
       "memory": {
-        "min": "4 GB",
+        "min": "1 GB",
         "fraction": 0.25,
-        "max": "16 GB"
+        "max": "2 GB"
       }
     },
     "plot_MS1_landscape": {

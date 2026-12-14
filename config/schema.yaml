@@ -66,6 +66,10 @@ pyopenms_version:
   type: 'String'
   required: false
   help: 'Lab pyOpenMS container version'
+max_scans:
+  type: 'Integer'
+  required: false
+  help: 'Maximum MS1 scans per figure (350 by default, 0 for all scans)'
 work_dir:
   type: 'Path'
   mode: 'w'
