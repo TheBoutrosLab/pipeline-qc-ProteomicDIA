@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accept DIA-NN or OpenSWATH quantitation reports and record the selected method in QC output.
 - Keep OpenSWATH precursor QC at the sample/fraction level and deduplicate protein-group QC at the sample level.
 - Check unfractionated and fractionated OpenSWATH summaries alongside DIA-NN with local report fixtures.
+- Add `max_scans` to control MS1 figure sampling, with zero selecting all MS1 scans.
+
+### Changed
+
+- Replace the shell NFTest launcher with a Python runner that reads cluster settings for BLARC and Pines.
+- Use shared test data for all seven DIA QC integration cases ([#30](https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/issues/30)).
+- Use the lab's pyOpenMS 3.7.0 image for all OpenMS processes, including Bruker acquisition QC.
+- Reduce the standalone initial memory request for `extract_MS1_matrix` from 4–16 GB to 1–2 GB.
+
+### Fixed
+
+- Stream original Bruker acquisitions for MS1 extraction and acquisition QC ([#29](https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/issues/29)).
+- Increase memory after exit 137 when an acquisition task has headroom for a retry.
 
 ## [1.3.2] - 2026-11-20
 

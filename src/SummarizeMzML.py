@@ -2,7 +2,7 @@
 """Summarize one DIA mzML or Bruker acquisition with pyOpenMS."""
 import argparse
 from collections import namedtuple
-from AcquisitionReader import load_acquisition
+from AcquisitionReader import BrukerReader, is_bruker, load_mzml
 from QCMetrics import Metrics, finite
 
 ScanRecord = namedtuple('ScanRecord', ('rt', 'ms_level', 'tic'))
@@ -24,9 +24,12 @@ class MzMLSummarizer:
 
     def load(self):
         """Read spectra with OpenMS and collect the fields needed for QC."""
-        experiment = load_acquisition(self.mzml_path)
-        for spectrum in experiment.getSpectra():
-            self.record_spectrum(spectrum)
+        if is_bruker(self.mzml_path):
+            BrukerReader(self.mzml_path).read(self.record_spectrum)
+        else:
+            experiment = load_mzml(self.mzml_path)
+            for index in range(experiment.getNrSpectra()):
+                self.record_spectrum(experiment.getSpectrum(index))
         if not self.scans:
             raise ValueError('acquisition has no spectra')
 

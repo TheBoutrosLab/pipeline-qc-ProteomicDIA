@@ -16,7 +16,7 @@ This Nextflow DSL2 pipeline collects quality-control metrics from a completed `m
    nextflow run . -c /path/to/qc.config -profile apptainer
    ```
 
-The `standard` and `docker` profiles use Docker; `apptainer` uses Apptainer. The OpenMS processes use `ghcr.io/theboutroslab/pyopenms:3.6.0`; the HTML plot uses `multiqc/multiqc:v1.35`, which provides Plotly. The selected pyOpenMS image must expose `BrukerTimsFile` to read `.d` directories. Set `work_dir` to scratch storage when processing large acquisitions.
+The `standard` and `docker` profiles use Docker. The `apptainer` profile uses Apptainer. All OpenMS processes use `ghcr.io/theboutroslab/pyopenms:3.7.0`, including those that read original Bruker `.d` acquisitions. The HTML plot uses `multiqc/multiqc:v1.35`, which provides Plotly. Set `work_dir` to scratch storage when processing large acquisitions.
 
 ## Inputs
 
@@ -84,7 +84,8 @@ The search CSV can be the metapipeline's `validation.csv`. Create the filtered C
 | `quantitation_report` | Final aggregated report TSV from the selected quantitation method. |
 | `output_dir` | Root directory for QC results. |
 | `work_dir` | Optional Nextflow work directory. |
-| `pyopenms_version` | pyOpenMS image tag; default `3.6.0`. |
+| `pyopenms_version` | Lab pyOpenMS image tag. Defaults to `3.7.0`. |
+| `max_scans` | Maximum MS1 scans per figure. Defaults to `350`. Set to `0` to use all scans. |
 | `docker_image_plotly` | Plotly image; default `multiqc/multiqc:v1.35`. |
 | `base_resource_update` | Optional process CPU and memory overrides. |
 
@@ -113,11 +114,13 @@ For an existing DIA-NN run, replace `diann_report` in its QC config with `quanti
 | `summarize_quantitation_report` | Final aggregated DIA-NN or OpenSWATH report | Quantified precursor and protein-group counts and log10 quantity distributions at the report's measurement level. |
 | `collect_QCMetrics` | All stage metric TSVs | Combined QC metric table. |
 
-The MS1 matrix contains up to 120 strongest positive peaks from each of 350 evenly spaced MS1 scans within m/z 300–1200. The HTML embeds Plotly and works offline. The plot colors encode within-sample log-intensity percentiles: yellow (0–25), orange (25–50), red (50–75), purple (75–95), and blue (95–100). Colors therefore do not represent the same absolute intensity across samples. Continuous-value metric summaries include nonmissing and missing counts and the 5th, 25th, 50th, 75th, and 95th percentiles. PSM feature summaries use actual PIN columns or OpenMS `extra_features` metadata: `deltamass`, `dm`, `absdm`, RT delta/difference fields, and spectral angle, entropy, correlation, or cosine fields when present. The original feature name is retained in `metric_name`. `deltamass` is an m/z difference; when `CalcMass` is present, the pipeline also reports signed and absolute error in ppm. Other source feature units are left blank unless established by the source. An absent optional RT or spectral feature produces no metric rows. Target and decoy are summarized separately alongside all PSMs. Feature-derived mass error is labeled by `source_process` and remains distinct from the raw-search precursor mass error.
+The MS1 matrix contains up to 120 of the strongest positive peaks per selected MS1 scan within m/z 300–1200. By default the figure uses up to 350 scans spaced evenly across the acquisition. When sampling, it includes both endpoints unless `max_scans` is 1, which selects the middle scan. Set `max_scans = 0` to use all MS1 scans. All scans can produce a larger, slower HTML figure. Acquisition QC always uses the full set of spectra. The HTML embeds Plotly and works offline. The plot colors encode within-sample log-intensity percentiles: yellow (0–25), orange (25–50), red (50–75), purple (75–95), and blue (95–100). Colors therefore do not represent the same absolute intensity across samples. Continuous-value metric summaries include nonmissing and missing counts and the 5th, 25th, 50th, 75th, and 95th percentiles. PSM feature summaries use actual PIN columns or OpenMS `extra_features` metadata: `deltamass`, `dm`, `absdm`, RT delta/difference fields, and spectral angle, entropy, correlation, or cosine fields when present. The original feature name is retained in `metric_name`. `deltamass` is an m/z difference; when `CalcMass` is present, the pipeline also reports signed and absolute error in ppm. Other source feature units are left blank unless established by the source. An absent optional RT or spectral feature produces no metric rows. Target and decoy are summarized separately alongside all PSMs. Feature-derived mass error is labeled by `source_process` and remains distinct from the raw-search precursor mass error.
 
 The merged table uses `group=all` for acquisition, protein inference, library, and quantification metrics. Identification and PSM-feature distributions also use `target`, `decoy`, and `unknown`; raw precursor-charge categories use `all:zN`, `target:zN`, `decoy:zN`, or `unknown:zN`. DIA-NN contributes sample-level precursor and protein-group rows with a blank `fraction_id`, even for fractionated acquisitions. OpenSWATH uses `Fraction.ID` for precursor counts and quantity distributions, while protein-group counts and quantities are deduplicated per sample and have a blank `fraction_id`. The `source_process` column records `DIA-NN` or `OpenSWATH`. TIC is the sum of recorded intensities in each nonempty spectrum; empty spectra contribute to `total_ion_current_missing_count`, and percentile rows use `unit=intensity`. A required distribution whose source field is absent has seven `status=unavailable` rows; absent optional source features produce no rows.
 
-Bruker `.d` reading loads an OpenMS experiment in memory before MS1 scan selection. Allocate sufficient memory for full MS1 frames. Raw Bruker frame/window-spectrum counts can differ from counts in diaTracer's reconstructed mzML.
+Bruker MS1 extraction selects frames from instrument metadata before decoding peaks. Acquisition QC visits every spectrum emitted by OpenMS, including each MS2 isolation window, and keeps only retention time, MS level and TIC. The default image includes `BrukerTimsFile.transform()` and the `load_ms2`, `frame_id_min` and `frame_id_max` configuration fields. The reader uses `transform()` when available and otherwise reads bounded frame ranges. The two processes log their read mode and report an error if required bindings are missing.
+
+If either acquisition process exits with code 137, its retry requests up to twice the previous memory allocation, subject to the effective memory ceiling and retry budget. The log reports when either limit prevents another attempt.
 
 ## Outputs
 
@@ -142,13 +145,13 @@ Each metric row records `dataset_id`, `layer`, `source_process`, `sample_name` (
 
 ## Testing
 
-The UCLA nf-test suite has integration cases for ProteinProphet (multi-fraction), Fido, Epifany, ProtLoom, and HeLa dia-PASEF. The ProteinProphet case uses six fractionated *E. coli* mzML files; Fido, Epifany, and ProtLoom use two unfractionated files and their route-specific outputs. Set `TEST_DATA_DIR` in a local `.env` file using [`.env-template`](.env-template), then run a case inside a Slurm job:
+Run UCLA NFTest from the repository root with `nftest`, `PyYAML` and `python-dotenv` installed in the active Python environment. Copy [`.env-template`](.env-template) to `.env` and set `TEST_DATA_DIR`, `NFT_CLUSTER` and `NFT_RUN_ROOT`. Use `boutroslab_aws` inside a BLARC Slurm job, `pines` for Apptainer, or an empty cluster for Docker without Slurm.
 
 ```bash
-bash test/run-nftest.sh test-integration-ProteinProphet
+python3 test/run-nftest.py test-integration-ProteinProphet
 ```
 
-See [test/README.md](test/README.md) for the other case names and test-data layout. These tests require the lab's external metapipeline outputs; they are not self-contained fixtures. The ProteinProphet case uses the final aggregated DIA-NN report, so its quantification metrics are sample-level.
+Use `--env-file .env-pines` or `--env-file .env-blarc` to select a separate settings file. See [test/README.md](test/README.md) for the seven cases, shared inputs and output directories.
 
 The self-contained quantitation reader check covers DIA-NN and both unfractionated and fractionated OpenSWATH reports:
 

@@ -28,6 +28,7 @@ process extract_MS1_matrix {
         --sample-name ${sample_name} \\
         --fraction-id ${fraction_id} \\
         --input ${input_file} \\
+        --max-scans ${params.max_scans} \\
         --matrix ${sample_name}_${fraction_id}_MS1_matrix.tsv \\
         --metadata ${sample_name}_${fraction_id}_MS1_matrix.json
     """

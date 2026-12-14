@@ -136,7 +136,9 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
+.env*
+!/.env-template
+/.nftest-temp/
 .envrc
 .venv
 env/
