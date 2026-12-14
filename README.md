@@ -145,13 +145,13 @@ Each metric row records `dataset_id`, `layer`, `source_process`, `sample_name` (
 
 ## Testing
 
-The UCLA nf-test suite has integration cases for ProteinProphet (multi-fraction), Fido, Epifany, ProtLoom, and HeLa dia-PASEF. The ProteinProphet case uses six fractionated *E. coli* mzML files; Fido, Epifany, and ProtLoom use two unfractionated files and their route-specific outputs. Set `TEST_DATA_DIR` in a local `.env` file using [`.env-template`](.env-template), then run a case inside a Slurm job:
+Run UCLA NFTest from the repository root with `nftest`, `PyYAML` and `python-dotenv` installed in the active Python environment. Copy [`.env-template`](.env-template) to `.env` and set `TEST_DATA_DIR`, `NFT_CLUSTER` and `NFT_RUN_ROOT`. Use `boutroslab_aws` inside a BLARC Slurm job, `pines` for Apptainer, or an empty cluster for Docker without Slurm.
 
 ```bash
-bash test/run-nftest.sh test-integration-ProteinProphet
+python3 test/run-nftest.py test-integration-ProteinProphet
 ```
 
-See [test/README.md](test/README.md) for the other case names and test-data layout. These tests require the lab's external metapipeline outputs; they are not self-contained fixtures. The ProteinProphet case uses the final aggregated DIA-NN report, so its quantification metrics are sample-level.
+Use `--env-file .env-pines` or `--env-file .env-blarc` to select a separate settings file. See [test/README.md](test/README.md) for the seven cases, shared inputs and output directories.
 
 The self-contained quantitation reader check covers DIA-NN and both unfractionated and fractionated OpenSWATH reports:
 

@@ -22,22 +22,46 @@ sample group TSVs in `ecoli_dia/ProtLoom/`. Epifany uses the shared
 `$TEST_DATA_DIR/dia-qc-fixtures.tsv` lists the original paths, shared paths and SHA-256
 checksums. The tests read the shared files directly.
 
-Load the lab's `nftest` and Nextflow environment, then run inside a Slurm job:
+## Running a case
+
+Install UCLA NFTest, PyYAML and python-dotenv in the same Python environment.
+Run from the repository root. Copy `.env-template` to `.env` and set `TEST_DATA_DIR`
+to the absolute path of the shared inputs. The template pins Nextflow 24.10.6 and the v1 parser.
+
+| `NFT_CLUSTER` | Runtime | Run root |
+| --- | --- | --- |
+| `boutroslab_aws` (BLARC) | Docker inside an active Slurm job | `$NFT_RUN_ROOT/$SLURM_JOB_ID` |
+| `pines` | Apptainer | `$NFT_RUN_ROOT` |
+| Empty or unset | Docker | `$NFT_RUN_ROOT` |
+
+Set `NFT_RUN_ROOT` to a writable directory. Relative paths resolve from the repository
+root, which is also the default when the variable is unset. Each case writes results
+to `<run-root>/<case-name>/` and work files under `<run-root>/.nftest-temp/<case-id>/`.
+Pines uses a temporary copy of `nftest.yml` with the Apptainer profile selected.
+The optional Apptainer cache paths in the template must be accessible to the workers.
+
+To switch clusters, keep separate Git-ignored copies of the template with each
+cluster's paths and settings. The selected file takes precedence over shell variables.
+Omit `--env-file` to use the repository's `.env`.
 
 ```bash
-bash test/run-nftest.sh test-integration-Fido
-bash test/run-nftest.sh test-integration-ProteinProphet
-bash test/run-nftest.sh test-integration-Epifany
-bash test/run-nftest.sh test-integration-ProtLoom
-bash test/run-nftest.sh test-integration-HeLa-ProteinProphet
-bash test/run-nftest.sh test-integration-OpenSWATH-Fido
-bash test/run-nftest.sh test-integration-OpenSWATH-fractionated-ProteinProphet
+python3 test/run-nftest.py --env-file .env-blarc test-integration-Fido
+python3 test/run-nftest.py --env-file .env-pines test-integration-Fido
 ```
 
-The runner reads a Git-ignored `.env` file with `TEST_DATA_DIR` for these cases. `.env-template` pins
-Nextflow 24.10.6 and the v1 syntax parser. It writes work and output to
-`/scratch/$SLURM_JOB_ID/<test-case>` and retains them for inspection.
-These tests use the pipeline's configured container profile on the cluster.
+### Integration cases
+
+```bash
+python3 test/run-nftest.py test-integration-Fido
+python3 test/run-nftest.py test-integration-ProteinProphet
+python3 test/run-nftest.py test-integration-Epifany
+python3 test/run-nftest.py test-integration-ProtLoom
+python3 test/run-nftest.py test-integration-HeLa-ProteinProphet
+python3 test/run-nftest.py test-integration-OpenSWATH-Fido
+python3 test/run-nftest.py test-integration-OpenSWATH-fractionated-ProteinProphet
+```
+
+## Acquisition and quantitation checks
 
 The `test-integration-HeLa-ProteinProphet` case uses the original Bruker `.d`
 directory in `hela_diapasef/Raw/` for acquisition and MS1 QC. Its `mzml.csv` keeps
@@ -65,7 +89,6 @@ The `test-integration-OpenSWATH-Fido` and
 `test-integration-OpenSWATH-fractionated-ProteinProphet` cases reuse the
 corresponding E. coli acquisition, identification, and inference inputs with
 small OpenSWATH-format report fixtures. They exercise the full Nextflow route
-without requiring a separate OpenSWATH metapipeline run. Run them with
-`bash test/run-nftest.sh <test-case>` inside a Slurm job. The local
+without requiring a separate OpenSWATH metapipeline run. The local
 `bash test/test-quantitation-report.sh` check verifies report metric values,
 fraction scope, protein-group deduplication, and existing DIA-NN behavior.

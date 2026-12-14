@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replace the shell NFTest launcher with a Python runner that reads cluster settings for BLARC and Pines.
 - Use shared test data for all seven DIA QC integration cases ([#30](https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/issues/30)).
 - Use the lab's pyOpenMS 3.7.0 image for all OpenMS processes, including Bruker acquisition QC.
 - Reduce the standalone initial memory request for `extract_MS1_matrix` from 4–16 GB to 1–2 GB.
