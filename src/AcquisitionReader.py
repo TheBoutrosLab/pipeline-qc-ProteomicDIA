@@ -82,14 +82,14 @@ class BrukerReader:
             for start in range(first, last + 1, FRAME_BATCH_SIZE):
                 yield start, min(start + FRAME_BATCH_SIZE - 1, last)
 
-    def read(self, consume_spectrum, *, ms1_only=False, frame_ranges=None):
-        """Emit spectra in order using the same OpenMS export mode as full load."""
+    def read(self, consume_spectrum, *, ms1_only=False, fallback_frame_ranges=None):
+        """Stream once when supported or load one bounded frame range at a time."""
         config = oms.BrukerTimsFile.Config()
         streaming = callable(getattr(self.reader, "transform", None))
         fields = []
         if ms1_only:
             fields.append("load_ms2")
-        if frame_ranges is not None or not streaming:
+        if not streaming:
             fields.extend(("frame_id_min", "frame_id_max"))
         missing = [field for field in fields if not hasattr(config, field)]
         if missing:
@@ -101,19 +101,15 @@ class BrukerReader:
             config.load_ms2 = False
         mode = "streaming transform" if streaming else "bounded frame loads"
         print(f"Bruker QC reader: OpenMS {mode}", file=sys.stderr)
-        consumer = SpectrumConsumer(consume_spectrum)
-        if frame_ranges is None:
-            if streaming:
-                self.reader.transform(self.path, consumer, config)
-                return
-            frame_ranges = self.batch_ranges(ms1_only)
-        for start, end in frame_ranges:
+        if streaming:
+            self.reader.transform(self.path, SpectrumConsumer(consume_spectrum), config)
+            return
+        if fallback_frame_ranges is None:
+            fallback_frame_ranges = self.batch_ranges(ms1_only)
+        for start, end in fallback_frame_ranges:
             config.frame_id_min = start
             config.frame_id_max = end
-            if streaming:
-                self.reader.transform(self.path, consumer, config)
-            else:
-                experiment = self.reader.load(self.path, config)
-                for index in range(experiment.getNrSpectra()):
-                    consume_spectrum(experiment.getSpectrum(index))
-                del experiment
+            experiment = self.reader.load(self.path, config)
+            for index in range(experiment.getNrSpectra()):
+                consume_spectrum(experiment.getSpectrum(index))
+            del experiment

@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Stream Bruker MS1 frames in one pass when extracting sampled peak matrices ([#33](https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/issues/33)).
+
 ## [1.3.3] - 2026-12-13
 
 ### Added
