@@ -34,18 +34,37 @@ def selected_frame_ranges(frame_ids, indices):
     yield frame_ids[start], frame_ids[previous]
 
 
+def visit_bruker_ms1_spectra(path, max_scans, consume_spectrum):
+    """Stream MS1 frames once and forward only the selected spectra."""
+    reader = BrukerReader(path)
+    frame_ids = reader.ms1_frame_ids()
+    total_scans = len(frame_ids)
+    if not total_scans:
+        raise ValueError('Bruker .d acquisition has no MS1 spectra')
+
+    indices = evenly_spaced_indices(total_scans, max_scans)
+    if len(indices) == total_scans:
+        reader.read(consume_spectrum, ms1_only=True)
+    else:
+        selected_frames = {f'frame={frame_ids[index]}' for index in indices}
+
+        def consume_selected_spectrum(spectrum):
+            """Read the frame ID from the OpenMS native ID before visiting peaks."""
+            if spectrum.getNativeID().partition(' ')[0] in selected_frames:
+                consume_spectrum(spectrum)
+
+        reader.read(
+            consume_spectrum=consume_selected_spectrum,
+            ms1_only=True,
+            fallback_frame_ranges=selected_frame_ranges(frame_ids, indices),
+        )
+    return total_scans
+
+
 def visit_ms1_spectra(path, max_scans, consume_spectrum):
     """Visit selected MS1 spectra and return the total MS1 count."""
     if is_bruker(path):
-        reader = BrukerReader(path)
-        frame_ids = reader.ms1_frame_ids()
-        if not frame_ids:
-            raise ValueError('Bruker .d acquisition has no MS1 spectra')
-        indices = evenly_spaced_indices(len(frame_ids), max_scans)
-        ranges = (None if len(indices) == len(frame_ids)
-                  else selected_frame_ranges(frame_ids, indices))
-        reader.read(consume_spectrum, ms1_only=True, frame_ranges=ranges)
-        return len(frame_ids)
+        return visit_bruker_ms1_spectra(path, max_scans, consume_spectrum)
 
     ondisk = oms.OnDiscMSExperiment()
     if ondisk.openFile(str(path)):
