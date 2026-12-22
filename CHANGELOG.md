@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update release action to use GitHub App
+
 ## [1.3.4] - 2026-12-14
 
 ### Fixed
