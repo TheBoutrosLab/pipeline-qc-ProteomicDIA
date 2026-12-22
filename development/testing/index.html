@@ -82,7 +82,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Testing</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/6252249a50971a5cb3e7184ccd31348793d18516/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/1ec6365e95d3119ad4167379009c3c135d752b29/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -91,10 +91,10 @@
             <div class="section" itemprop="articleBody">
               
                 <h2 id="testing">Testing</h2>
-<p>Run UCLA NFTest from the repository root with <code>nftest</code>, <code>PyYAML</code> and <code>python-dotenv</code> installed in the active Python environment. Copy <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/6252249a50971a5cb3e7184ccd31348793d18516/.env-template"><code>.env-template</code></a> to <code>.env</code> and set <code>TEST_DATA_DIR</code>, <code>NFT_CLUSTER</code> and <code>NFT_RUN_ROOT</code>. Use <code>boutroslab_aws</code> inside a BLARC Slurm job, <code>pines</code> for Apptainer, or an empty cluster for Docker without Slurm.</p>
+<p>Run UCLA NFTest from the repository root with <code>nftest</code>, <code>PyYAML</code> and <code>python-dotenv</code> installed in the active Python environment. Copy <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/1ec6365e95d3119ad4167379009c3c135d752b29/.env-template"><code>.env-template</code></a> to <code>.env</code> and set <code>TEST_DATA_DIR</code>, <code>NFT_CLUSTER</code> and <code>NFT_RUN_ROOT</code>. Use <code>boutroslab_aws</code> inside a BLARC Slurm job, <code>pines</code> for Apptainer, or an empty cluster for Docker without Slurm.</p>
 <pre><code class="language-bash">python3 test/run-nftest.py test-integration-ProteinProphet
 </code></pre>
-<p>Use <code>--env-file .env-pines</code> or <code>--env-file .env-blarc</code> to select a separate settings file. See <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/6252249a50971a5cb3e7184ccd31348793d18516/test/README.md">test/README.md</a> for the seven cases, shared inputs and output directories.</p>
+<p>Use <code>--env-file .env-pines</code> or <code>--env-file .env-blarc</code> to select a separate settings file. See <a href="https://github.com/TheBoutrosLab/pipeline-qc-ProteomicDIA/blob/1ec6365e95d3119ad4167379009c3c135d752b29/test/README.md">test/README.md</a> for the seven cases, shared inputs and output directories.</p>
 <p>The self-contained quantitation reader check covers DIA-NN and both unfractionated and fractionated OpenSWATH reports:</p>
 <pre><code class="language-bash">bash test/test-quantitation-report.sh
 </code></pre>
